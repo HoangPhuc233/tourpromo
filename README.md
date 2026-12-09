@@ -1,5 +1,7 @@
 # TourPromo
 
+**Demo: https://tourpromo.onrender.com** (trang nhân viên, cần khoá; gói miễn phí nên lần mở đầu chờ khoảng 1 phút)
+
 Service quản lý khuyến mãi cho website đặt tour [TourHub](https://github.com/HoangPhuc233/tourhub).
 Nhân viên tự tạo chiến dịch mà không cần sửa code hay database; TourHub gọi sang để báo giá và áp mã.
 
