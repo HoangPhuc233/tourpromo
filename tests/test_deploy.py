@@ -30,3 +30,8 @@ def test_serve_mounts_api_and_spa(tmp_path, monkeypatch, client):
     assert web.get("/api/health").json()["status"] == "ok"
     assert "root" in web.get("/campaigns/1").text
     assert "X-Request-ID" in web.get("/api/health").headers
+
+
+def test_internal_key_accepts_shared_name(monkeypatch):
+    monkeypatch.setenv("PROMO_INTERNAL_KEY", "shared-key-123456")
+    assert Settings().internal_api_key == "shared-key-123456"
