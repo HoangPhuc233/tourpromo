@@ -31,3 +31,20 @@ jobs:
           node-version: "22"
       - run: npm ci
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t app .
+      - name: Image starts and passes its health check
+        run: |
+          docker network create t
+          docker run -d --name db --network t -e POSTGRES_PASSWORD=pw postgres:16
+          for i in $(seq 1 30); do docker exec db pg_isready -U postgres && break; sleep 1; done
+          docker run -d --name app --network t -p 9000:9000 -e PORT=9000 \
+            -e DATABASE_URL=postgresql://postgres:pw@db:5432/postgres app
+          for i in $(seq 1 40); do curl -fs localhost:9000/api/health && break; sleep 2; done
+          curl -fs localhost:9000/api/health
+          curl -fs localhost:9000/ | grep -q 'id="root"'
+          docker logs app | tail -5

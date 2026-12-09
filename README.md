@@ -41,3 +41,19 @@ uvicorn app.main:app --reload --port 8100      # http://localhost:8100/docs
 pytest -q
 ```
 Khoá mặc định khi phát triển nằm trong `app/config.py`; môi trường thật phải đặt biến môi trường riêng.
+
+## Deploy
+`Dockerfile` build giao diện và API vào một image (API ở `/api`, giao diện ở `/`).
+Khi khởi động, container tự chạy migration và tạo dữ liệu mẫu (chỉ thêm nếu chưa có).
+
+Biến môi trường khi deploy:
+| Biến | Ý nghĩa |
+|---|---|
+| `ENVIRONMENT=production` | Bắt buộc khoá riêng; service không chạy nếu còn khoá mặc định |
+| `DATABASE_URL` | Postgres (chấp nhận dạng `postgres://...`) |
+| `INTERNAL_API_KEY` | Khoá TourHub dùng để gọi TourPromo |
+| `ADMIN_API_KEY` | Khoá đăng nhập của nhân viên |
+| `SENTRY_DSN` | Không bắt buộc. Có thì lỗi được gửi về Sentry và báo qua email |
+
+Theo dõi: mỗi request ghi một dòng log JSON (có `request_id`, thời gian xử lý);
+`/api/health` trả 503 khi mất kết nối database để nền tảng tự khởi động lại.
