@@ -1,0 +1,31 @@
+# TourPromo
+
+Service quản lý khuyến mãi cho website đặt tour [TourHub](https://github.com/HoangPhuc233/tourhub).
+Nhân viên tự tạo chiến dịch mà không cần sửa code hay database; TourHub gọi sang để báo giá và áp mã.
+
+## Bộ luật (`app/services/rules.py`)
+- **Đặt sớm** (`early_bird`): đặt trước ít nhất N ngày so với ngày khởi hành.
+- **Nhóm** (`group`): từ N khách trở lên.
+- **Voucher** (`voucher`): mã nhập tay, giới hạn tổng lượt dùng và lượt dùng mỗi người.
+- Giảm theo % (có trần) hoặc số tiền cố định; giới hạn theo tour, theo thời gian, theo **ngân sách**.
+- **Không cộng dồn**: mỗi đơn chỉ được chiến dịch giảm nhiều nhất.
+- Mỗi luật có test riêng trong `tests/test_rules.py`.
+
+## API
+- Nội bộ (header `X-Internal-Key`, TourHub gọi):
+  `POST /internal/quote`, `POST /internal/redeem` (idempotent), `POST /internal/redemptions/{id}/release`
+- Nhân viên (header `X-Admin-Key`, `X-Actor` = tên người thao tác):
+  `/admin/campaigns` (tạo, sửa, tạm dừng), `/admin/campaigns/{id}/vouchers`,
+  `POST /admin/preview` (xem trước giá), `GET /admin/audit` (nhật ký ai đổi gì)
+- Áp mã và trả mã khoá dòng chiến dịch (`SELECT ... FOR UPDATE`) để không vượt ngân sách khi nhiều đơn cùng lúc.
+
+## Chạy thử
+```bash
+python -m venv .venv && .venv/Scripts/activate
+pip install -r requirements-dev.txt
+set DATABASE_URL=sqlite:///./dev.db
+alembic upgrade head && python -m app.seed
+uvicorn app.main:app --reload --port 8100      # http://localhost:8100/docs
+pytest -q
+```
+Khoá mặc định khi phát triển nằm trong `app/config.py`; môi trường thật phải đặt biến môi trường riêng.
