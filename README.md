@@ -19,6 +19,18 @@ Nhân viên tự tạo chiến dịch mà không cần sửa code hay database; 
   `POST /admin/preview` (xem trước giá), `GET /admin/audit` (nhật ký ai đổi gì)
 - Áp mã và trả mã khoá dòng chiến dịch (`SELECT ... FOR UPDATE`) để không vượt ngân sách khi nhiều đơn cùng lúc.
 
+## Giao diện cho nhân viên (`web/`, React)
+Nhân viên không cần biết kỹ thuật vẫn tự làm được:
+- Xem các chiến dịch, trạng thái (đang chạy, tạm dừng, hết ngân sách) và thanh ngân sách đã chi.
+- Tạo chiến dịch theo 3 bước, có câu tóm tắt ưu đãi trước khi lưu.
+- Sửa nhanh mức giảm, ngày kết thúc, ngân sách; tạm dừng hoặc chạy lại.
+- Tạo mã giảm giá, xem số lượt đã dùng.
+- Thử giá với một đơn giả định; xem nhật ký ai đã đổi gì.
+
+Đăng nhập bằng tên (ghi vào nhật ký) và khoá nhân viên (`ADMIN_API_KEY`).
+
+Trên Windows: bấm đúp `mo-review.bat` để chạy API (cổng 8100) và giao diện (http://localhost:5174).
+
 ## Chạy thử
 ```bash
 python -m venv .venv && .venv/Scripts/activate

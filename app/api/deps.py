@@ -1,5 +1,6 @@
 import secrets
 from typing import Annotated
+from urllib.parse import unquote
 
 from fastapi import Depends, Header, HTTPException
 from sqlalchemy.orm import Session
@@ -27,12 +28,14 @@ def require_internal_key(x_internal_key: Annotated[str | None, Header()] = None)
 
 def require_admin(
     x_admin_key: Annotated[str | None, Header()] = None,
-    x_actor: Annotated[str | None, Header(max_length=80)] = None,
+    x_actor: Annotated[str | None, Header(max_length=400)] = None,
 ) -> str:
     """Trả về tên người thao tác để ghi nhật ký."""
     if not x_admin_key or not secrets.compare_digest(x_admin_key, get_settings().admin_api_key):
         raise HTTPException(status_code=401, detail="Sai hoặc thiếu X-Admin-Key")
-    return x_actor or "admin"
+    # Giao diện gửi tên đã mã hoá URL (header chỉ nhận ASCII) để giữ được tiếng Việt có dấu.
+    name = unquote(x_actor).strip()[:80] if x_actor else ""
+    return name or "admin"
 
 
 Actor = Annotated[str, Depends(require_admin)]

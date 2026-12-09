@@ -175,3 +175,22 @@ def test_preview_for_staff(client):
     setup_voucher(client)
     r = client.post("/admin/preview", json=quote_body(subtotal=10_000_000), headers=ADMIN)
     assert r.json()["discount_vnd"] == 1_000_000
+
+
+def test_actor_name_with_vietnamese_accents(client):
+    from urllib.parse import quote
+
+    headers = {**ADMIN, "X-Actor": quote("Lan – Marketing")}
+    client.post(
+        "/admin/campaigns",
+        headers=headers,
+        json={
+            "name": "x",
+            "kind": "group",
+            "discount_type": "fixed",
+            "discount_value": 1000,
+            "starts_on": TODAY.isoformat(),
+            "ends_on": TODAY.isoformat(),
+        },
+    )
+    assert client.get("/admin/audit", headers=ADMIN).json()[0]["actor"] == "Lan – Marketing"
